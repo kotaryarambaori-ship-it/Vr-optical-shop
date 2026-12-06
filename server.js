@@ -87,6 +87,7 @@ async function initDatabase() {
 
     ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS password TEXT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'customer';
     ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
@@ -177,15 +178,15 @@ async function initDatabase() {
   if (existingAdmin.rows.length) {
     await pool.query(
       `UPDATE users
-       SET name=$1, password_hash=$2, role='admin'
-       WHERE id=$3`,
-      ["V+R Admin", adminHash, existingAdmin.rows[0].id]
+       SET name=$1, password=$2, password_hash=$3, role='admin'
+       WHERE id=$4`,
+      ["V+R Admin", adminHash, adminHash, existingAdmin.rows[0].id]
     );
   } else {
     await pool.query(
-      `INSERT INTO users (name,email,password_hash,role)
-       VALUES ($1,$2,$3,'admin')`,
-      ["V+R Admin", ADMIN_EMAIL, adminHash]
+      `INSERT INTO users (name,email,password,password_hash,role)
+       VALUES ($1,$2,$3,$4,'admin')`,
+      ["V+R Admin", ADMIN_EMAIL, adminHash, adminHash]
     );
   }
 
@@ -283,10 +284,10 @@ app.post("/api/register", loginLimit, async (req, res) => {
     const hash = await bcrypt.hash(password, 12);
 
     const result = await pool.query(
-      `INSERT INTO users (name,email,password_hash,role)
-       VALUES ($1,$2,$3,'customer')
+      `INSERT INTO users (name,email,password,password_hash,role)
+       VALUES ($1,$2,$3,$4,'customer')
        RETURNING id,name,email,role`,
-      [name, email, hash]
+      [name, email, hash, hash]
     );
 
     const user = result.rows[0];
