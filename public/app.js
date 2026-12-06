@@ -141,15 +141,16 @@ function renderProducts() {
       <article class="product-card">
 
         <img
-          class="product-image"
+          class="product-image product-clickable"
           src="${escapeHTML(imageURL(product.image))}"
           alt="${escapeHTML(product.name)}"
           loading="lazy"
+          onclick="openProduct(${Number(product.id)})"
           onerror="this.src='https://placehold.co/600x400?text=V%2BR+Optical'">
 
         <div class="product-info">
 
-          <h3>${escapeHTML(product.name)}</h3>
+          <h3 class="product-name product-clickable" onclick="openProduct(${Number(product.id)})">${escapeHTML(product.name)}</h3>
 
           <p>
             ${escapeHTML(
@@ -171,6 +172,7 @@ function renderProducts() {
             स्टॉक: ${Number(product.stock)}
           </small>
 
+          <button class="details-btn" onclick="openProduct(${Number(product.id)})">👓 पूरी जानकारी देखें</button>
           <button
             onclick="addToCart(${Number(product.id)})"
             ${Number(product.stock) < 1 ? "disabled" : ""}>
@@ -203,6 +205,32 @@ function renderProducts() {
       </article>
     `;
   }).join("");
+}
+
+
+function openProduct(id) {
+  const product = products.find(p => Number(p.id) === Number(id));
+  if (!product) return;
+  const price = Number(product.discount_price || product.price);
+  $("productDetail").innerHTML = `
+    <img class="detail-image" src="${escapeHTML(imageURL(product.image))}" alt="${escapeHTML(product.name)}">
+    <div class="detail-copy">
+      <span class="detail-category">${escapeHTML(product.category || "Eyewear")}</span>
+      <h2>${escapeHTML(product.name)}</h2>
+      <p>${escapeHTML(product.description || "V+R Optical Shop का शानदार eyewear collection.")}</p>
+      <div class="price">${money(price)} ${product.discount_price ? `<span class="old-price">${money(product.price)}</span>` : ""}</div>
+      <p><b>उपलब्ध स्टॉक:</b> ${Number(product.stock)}</p>
+      <button class="primary-btn" onclick="addToCart(${Number(product.id)});">🛒 Cart में डालें</button>
+      <button class="whatsapp-btn" onclick="buyOnWhatsApp(${Number(product.id)})">WhatsApp पर पूछें</button>
+      <small class="sample-note">नोट: कीमत और उपलब्धता दुकान से ऑर्डर कन्फर्म करते समय जांचें।</small>
+    </div>`;
+  $("productModal").classList.add("show");
+}
+function closeProduct() { $("productModal").classList.remove("show"); }
+function openImage(src, title) {
+  $("lightboxImage").src = src;
+  $("lightboxTitle").textContent = title || "V+R Optical Shop";
+  $("imageModal").classList.add("show");
 }
 
 // PRODUCT WHATSAPP
@@ -590,6 +618,7 @@ async function loadGallery() {
           src="${escapeHTML(imageURL(item.image))}"
           alt="${escapeHTML(item.title)}"
           loading="lazy"
+          onclick="openImage('${escapeHTML(imageURL(item.image))}','${escapeHTML(item.title)}')"
           onerror="this.src='https://placehold.co/600x400?text=V%2BR+Optical'">
 
         <p>${escapeHTML(item.title)}</p>
