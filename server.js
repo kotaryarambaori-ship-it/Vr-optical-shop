@@ -150,6 +150,22 @@ async function initDatabase() {
     console.warn("पुराने users डेटा में duplicate email मिले।");
   }
 
+  // Add a starter eyewear catalogue only when the products table is empty.
+  const productCount = await pool.query("SELECT COUNT(*)::int AS count FROM products");
+  if (productCount.rows[0].count === 0) {
+    await pool.query(`
+      INSERT INTO products (name,category,description,price,discount_price,stock,image)
+      VALUES
+      ('Classic Black Frame','Eyeglasses','हल्का और रोजाना पहनने के लिए स्टाइलिश फ्रेम।',1299,999,12,'https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=900&q=85'),
+      ('Modern Round Glasses','Eyeglasses','क्लासिक राउंड डिजाइन के साथ स्मार्ट लुक।',1499,1199,10,'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=85'),
+      ('Urban Sun Shades','Sunglasses','धूप में स्टाइलिश आउटडोर लुक के लिए।',1799,1499,8,'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85'),
+      ('Blue Light Computer Glasses','Computer Glasses','स्क्रीन के सामने काम करने वालों के लिए फ्रेम।',1199,899,15,'https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=900&q=85'),
+      ('Aviator Style Shades','Sunglasses','टाइमलेस एविएटर स्टाइल सनग्लासेस।',1999,1699,7,'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=85'),
+      ('Kids Colour Frame','Kids','बच्चों के लिए रंगीन और हल्का फ्रेम।',899,NULL,9,'https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=900&q=85')
+    `);
+    console.log("Starter eyewear catalogue added");
+  }
+
   // Admin account को हर startup पर सही password के साथ सेट करें।
   const adminHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
 
