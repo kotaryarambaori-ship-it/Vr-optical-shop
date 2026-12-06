@@ -237,6 +237,19 @@
   </div>
 </div>
 
+<div id="productModal" class="modal" onclick="closeModalOutside(event,'productModal')">
+  <div class="modal-content product-detail-modal">
+    <button class="close-btn" onclick="closeProduct()">×</button>
+    <div id="productDetail"></div>
+  </div>
+</div>
+<div id="imageModal" class="modal" onclick="closeModalOutside(event,'imageModal')">
+  <div class="modal-content image-lightbox">
+    <button class="close-btn" onclick="document.getElementById('imageModal').classList.remove('show')">×</button>
+    <img id="lightboxImage" alt="V+R eyewear photo">
+    <p id="lightboxTitle"></p>
+  </div>
+</div>
 <div id="toast" class="toast"></div>
 
 <script src="app.js"></script>
